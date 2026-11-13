@@ -1,4 +1,5 @@
 
+
 public class Principal {
 
     public static void main(String[] args) {
@@ -9,8 +10,7 @@ public class Principal {
             public void run() {
 
                 // Cria e exibe o menu inicial
-                batalhaNaval menu = new batalhaNaval();
-                menu.setVisible(true);
+                batalhaNaval.criarMenu();
 
             }
         });
