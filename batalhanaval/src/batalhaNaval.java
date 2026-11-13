@@ -1,3 +1,4 @@
+
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -8,7 +9,7 @@ import java.util.Random;
 public class batalhaNaval {
 
     // ------------------------------------------------
-    // ANA ALTERAR 
+    // PERSONALIZAR ANA 
     // ------------------------------------------------
 
     private static final Color COR_FUNDO = Color.WHITE;
@@ -128,10 +129,13 @@ public class batalhaNaval {
 
     private static int[][] mapa;
     private static JButton[][] botoes;
+
     private static BufferedImage[][] efeitos;
     private static BufferedImage[][] imagensCelulas;
+
     private static int[][] partesNavios;
     private static int[][] comprimentosNavios;
+
     private static boolean[][] revelarNavios;
 
     private static int vidas;
@@ -142,6 +146,7 @@ public class batalhaNaval {
 
     private static JLabel placar;
     private static JFrame janela;
+
     private static int tamanhoTabuleiro;
 
     // ------------------------------------------------
@@ -254,8 +259,6 @@ public class batalhaNaval {
 
             botao.setIcon(icone);
 
-            // MANTÉM A IMAGEM ORIGINAL NO BOTÃO DESABILITADO
-
             botao.setDisabledIcon(icone);
             botao.setDisabledSelectedIcon(icone);
 
@@ -311,6 +314,7 @@ public class batalhaNaval {
 
         menu.setSize(420, 230);
         menu.setLocationRelativeTo(null);
+
         menu.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JPanel painel = new JPanel(new GridBagLayout());
@@ -361,9 +365,7 @@ public class batalhaNaval {
         menu.add(painel);
 
         // INICIAR JOGO
-//-----------------------------------------
-//VERIFICA AS VIDAS NO MATERIAL DA PRO ANA
-//------------------------------------------
+
         btnSalvar.addActionListener(e -> {
 
             String nivel = (String) cbonivel.getSelectedItem();
@@ -468,10 +470,13 @@ public class batalhaNaval {
 
         mapa = new int[tamanho][tamanho];
         botoes = new JButton[tamanho][tamanho];
+
         efeitos = new BufferedImage[tamanho][tamanho];
         imagensCelulas = new BufferedImage[tamanho][tamanho];
+
         partesNavios = new int[tamanho][tamanho];
         comprimentosNavios = new int[tamanho][tamanho];
+
         revelarNavios = new boolean[tamanho][tamanho];
 
         // ------------------------------------------------
@@ -577,6 +582,7 @@ public class batalhaNaval {
 
                     botao.setFont(FONTE_BOTAO);
                     botao.setBackground(COR_BOTAO);
+
                     botao.setOpaque(true);
                     botao.setFocusPainted(false);
 
@@ -609,11 +615,7 @@ public class batalhaNaval {
 
                             acertos++;
 
-                            // REVELA A EMBARCAÇÃO NESTA CASA
-
                             revelarNavios[linha][coluna] = true;
-
-                            // COLOCA A EXPLOSÃO SOBRE O NAVIO
 
                             definirEfeito(
                                     linha,
@@ -668,8 +670,7 @@ public class batalhaNaval {
                             desativarTudo();
                             revelarGabarito();
 
-                            JOptionPane.showMessageDialog(
-                                    janela,
+                            finalizarPartida(
                                     "Parabéns! Você venceu!");
 
                         } else if (vidas <= 0) {
@@ -679,8 +680,7 @@ public class batalhaNaval {
                             desativarTudo();
                             revelarGabarito();
 
-                            JOptionPane.showMessageDialog(
-                                    janela,
+                            finalizarPartida(
                                     "Game Over! Suas chances acabaram.");
                         }
                     });
@@ -807,13 +807,37 @@ public class batalhaNaval {
 
                 if (mapa[l][c] != 0) {
 
-                    // REVELA TODAS AS EMBARCAÇÕES
-
                     revelarNavios[l][c] = true;
 
                     atualizarBotao(l, c);
                 }
             }
+        }
+    }
+
+    // ------------------------------------------------------
+    // FINALIZAR PARTIDA E PERGUNTAR SE DESEJA JOGAR NOVAMENTE
+    // ------------------------------------------------------
+
+    public static void finalizarPartida(String mensagem) {
+
+        int opcao = JOptionPane.showConfirmDialog(
+                janela,
+                mensagem + "\n\nDeseja jogar novamente?",
+                "Fim de jogo",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        janela.dispose();
+
+        if (opcao == JOptionPane.YES_OPTION) {
+
+            criarMenu();
+
+        } else {
+
+            System.exit(0);
         }
     }
 
@@ -844,3 +868,4 @@ public class batalhaNaval {
         SwingUtilities.invokeLater(() -> criarMenu());
     }
 }
+
