@@ -9,10 +9,10 @@ import java.util.Random;
 public class batalhaNaval {
 
     // CORES QUE VOCÊ PODE MUDAR, ANA
-    private static final Color COR_FUNDO = Color.WHITE;
-    private static final Color COR_TABULEIRO = Color.DARK_GRAY;
-    private static final Color COR_CABECALHO = Color.LIGHT_GRAY;
-    private static final Color COR_BOTAO = new Color(135, 206, 235);
+    private static final Color COR_FUNDO = new Color(8, 77, 110);
+    private static final Color COR_TABULEIRO = Color.BLACK;
+    private static final Color COR_CABECALHO = new Color(84, 117, 157);
+    private static final Color COR_BOTAO = new Color(41, 115, 187);
 
     private static final Random random = new Random();
     //-----------------------------------------
