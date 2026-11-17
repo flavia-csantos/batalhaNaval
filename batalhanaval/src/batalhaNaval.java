@@ -8,299 +8,131 @@ import java.util.Random;
 
 public class batalhaNaval {
 
-    // ------------------------------------------------
-    // PERSONALIZAR ANA 
-    // ------------------------------------------------
-
+    // CORES PARA PERSONALIZAR ANA
     private static final Color COR_FUNDO = Color.WHITE;
     private static final Color COR_TABULEIRO = Color.DARK_GRAY;
     private static final Color COR_CABECALHO = Color.LIGHT_GRAY;
     private static final Color COR_BOTAO = new Color(135, 206, 235);
-    private static final Color COR_ACERTO = Color.RED;
-    private static final Color COR_ERRO = Color.BLUE;
 
-    private static final Font FONTE_BOTAO =
-            new Font("Arial", Font.BOLD, 15);
+    private static final Random random = new Random();
 
-    private static final Font FONTE_PLACAR =
-            new Font("Arial", Font.BOLD, 16);
+    // IMAGENS
+    private static BufferedImage imgPortaAvioes = carregarImagem("portaAvioes5casas.png.png");
 
-    private static final Font FONTE_CABECALHO =
-            new Font("Arial", Font.BOLD, 14);
+    private static BufferedImage imgEncouracado = carregarImagem("encouraçado4casas.png.png");
 
-    private static final Font FONTE_LEGENDA =
-            new Font("Arial", Font.PLAIN, 13);
+    private static BufferedImage imgCruzador = carregarImagem("cruzador3casas.png.png");
+
+    private static BufferedImage imgDestroier = carregarImagem("destroier2casas.png.png");
+
+    private static BufferedImage imgSubmarino = carregarImagem("submarino1casa.png.png");
+
+    private static BufferedImage imgExplosao = carregarImagem("explosao.png.png");
+
+    private static BufferedImage imgAgua = carregarImagem("splashAgua.png.png");
+
+    // INFORMAÇÕES DOS NAVIOS
+    // 1 = Porta-aviões
+    // 2 = Encouraçado
+    // 3 = Cruzador
+    // 4 = Destróier
+    // 5 = Submarino
+
+    private static String[] nomesNavios = {
+            "",
+            "Porta-aviões",
+            "Encouraçado",
+            "Cruzador",
+            "Destróier",
+            "Submarino"
+    };
+
+    private static int[] tamanhosNavios = {
+            0, 5, 4, 3, 2, 1
+    };
+
+    // Quantidade de navios por nível
+    private static int[] frotaFacil = {
+            0, 1, 1, 1, 2, 4
+    };
+
+    private static int[] frotaDificil = {
+            0, 1, 2, 2, 2, 6
+    };
+
+    // VARIÁVEIS DO JOGO
+    private static int[][] mapa;
+    private static JButton[][] botoes;
+
+    private static BufferedImage[][] efeitos;
+    private static boolean[][] revelarNavios;
+
+    private static int[][] partesNavios;
+    private static int[][] comprimentosNavios;
+    private static BufferedImage[][] imagensCelulas;
+
+    private static int tamanhoTabuleiro;
+    private static int vidas;
+    private static int acertos;
+    private static int erros;
+    private static int totalPartes;
+
+    private static boolean jogoEncerrado;
+
+    private static int[] frotaAtual;
+
+    private static JLabel placar;
+    private static JFrame janela;
 
     // ------------------------------------------------
-    // CARREGAMENTO DAS IMAGENS
+    // CARREGAR IMAGENS
     // ------------------------------------------------
 
     private static BufferedImage carregarImagem(String nome) {
 
         String[] caminhos = {
-            "batalhanaval/img/" + nome,
-            "img/" + nome,
-            "../batalhanaval/img/" + nome
+                "batalhanaval/img/" + nome,
+                "img/" + nome,
+                "../batalhanaval/img/" + nome
         };
 
         for (String caminho : caminhos) {
 
             try {
-
                 File arquivo = new File(caminho);
 
                 if (arquivo.exists()) {
-
-                    BufferedImage imagem = ImageIO.read(arquivo);
-
-                    if (imagem != null) {
-
-                        System.out.println(
-                                "Imagem carregada: " +
-                                arquivo.getAbsolutePath());
-
-                        return imagem;
-                    }
+                    return ImageIO.read(arquivo);
                 }
 
             } catch (Exception e) {
-
-                System.out.println(
-                        "Erro ao carregar " + nome + ": " +
-                        e.getMessage());
+                System.out.println("Erro ao carregar imagem: " + nome);
             }
         }
 
         System.out.println("Imagem não encontrada: " + nome);
-
         return null;
     }
 
     // ------------------------------------------------
-    // IMAGENS DAS EMBARCAÇÕES
-    // ------------------------------------------------
-
-    private static final BufferedImage imgPortaAvioes =
-            carregarImagem("portaAvioes5casas.png.png");
-
-    private static final BufferedImage imgEncouracado =
-            carregarImagem("encouraçado4casas.png.png");
-
-    private static final BufferedImage imgCruzador =
-            carregarImagem("cruzador3casas.png.png");
-
-    private static final BufferedImage imgDestroier =
-            carregarImagem("destroier2casas.png.png");
-
-    private static final BufferedImage imgSubmarino =
-            carregarImagem("submarino1casa.png.png");
-
-    // ------------------------------------------------
-    // IMAGENS DOS EFEITOS
-    // ------------------------------------------------
-
-    private static final BufferedImage imgExplosao =
-            carregarImagem("explosao.png.png");
-
-    private static final BufferedImage imgAgua =
-            carregarImagem("splashAgua.png.png");
-
-    // ------------------------------------------------
-    // INFORMAÇÕES DA FROTA
-    // ------------------------------------------------
-
-    private static final String[] nomesNavios = {
-        "Porta-aviões (5 casas)",
-        "Encouraçado (4 casas)",
-        "Cruzador (3 casas)",
-        "Destróier (2 casas)",
-        "Submarino (1 casa)"
-    };
-
-    private static final int[] tamanhosNavios = {
-        5, 4, 3, 2, 1
-    };
-
-    private static final int TOTAL_PARTES = 15;
-
-    // ------------------------------------------------
-    // VARIÁVEIS DO JOGO
-    // ------------------------------------------------
-
-    private static int[][] mapa;
-    private static JButton[][] botoes;
-
-    private static BufferedImage[][] efeitos;
-    private static BufferedImage[][] imagensCelulas;
-
-    private static int[][] partesNavios;
-    private static int[][] comprimentosNavios;
-
-    private static boolean[][] revelarNavios;
-
-    private static int vidas;
-    private static int acertos;
-    private static int erros;
-
-    private static boolean jogoEncerrado;
-
-    private static JLabel placar;
-    private static JFrame janela;
-
-    private static int tamanhoTabuleiro;
-
-    // ------------------------------------------------
-    // IDENTIFICAR A IMAGEM DE CADA EMBARCAÇÃO
+    // IDENTIFICAR IMAGEM DO NAVIO
     // ------------------------------------------------
 
     private static BufferedImage imagemDoNavio(int tipo) {
 
         switch (tipo) {
-
             case 1:
                 return imgPortaAvioes;
-
             case 2:
                 return imgEncouracado;
-
             case 3:
                 return imgCruzador;
-
             case 4:
                 return imgDestroier;
-
             case 5:
                 return imgSubmarino;
-
             default:
                 return null;
-        }
-    }
-
-    // ------------------------------------------------
-    // REDIMENSIONAMENTO DAS IMAGENS
-    // ------------------------------------------------
-
-    private static ImageIcon ajustarImagem(
-            BufferedImage imagem,
-            int largura,
-            int altura) {
-
-        if (imagem == null || largura <= 0 || altura <= 0) {
-            return null;
-        }
-
-        Image redimensionada = imagem.getScaledInstance(
-                largura,
-                altura,
-                Image.SCALE_SMOOTH);
-
-        return new ImageIcon(redimensionada);
-    }
-
-    // ------------------------------------------------
-    // COMBINAR A EMBARCAÇÃO COM O EFEITO
-    // ------------------------------------------------
-
-    private static void atualizarBotao(int linha, int coluna) {
-
-        JButton botao = botoes[linha][coluna];
-
-        BufferedImage imagemNavio = imagensCelulas[linha][coluna];
-        BufferedImage efeito = efeitos[linha][coluna];
-
-        BufferedImage imagemFinal = new BufferedImage(
-                70, 60, BufferedImage.TYPE_INT_ARGB);
-
-        Graphics2D g2 = imagemFinal.createGraphics();
-
-        g2.setRenderingHint(
-                RenderingHints.KEY_INTERPOLATION,
-                RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-
-        // PRIMEIRA CAMADA: EMBARCAÇÃO
-
-        if (revelarNavios[linha][coluna] && imagemNavio != null) {
-
-            int parte = partesNavios[linha][coluna];
-            int comprimento = comprimentosNavios[linha][coluna];
-
-            int inicio =
-                    (parte * imagemNavio.getWidth()) / comprimento;
-
-            int fim =
-                    ((parte + 1) * imagemNavio.getWidth()) / comprimento;
-
-            g2.drawImage(
-                    imagemNavio,
-                    0, 0, 70, 60,
-                    inicio, 0, fim, imagemNavio.getHeight(),
-                    null);
-        }
-
-        // SEGUNDA CAMADA: EXPLOSÃO OU ÁGUA
-
-        if (efeito != null) {
-
-            g2.drawImage(
-                    efeito,
-                    0, 0, 70, 60,
-                    null);
-        }
-
-        g2.dispose();
-
-        // EXIBE A IMAGEM SEM CLAREAR QUANDO DESABILITADA
-
-        if ((revelarNavios[linha][coluna] && imagemNavio != null)
-                || efeito != null) {
-
-            ImageIcon icone = new ImageIcon(imagemFinal);
-
-            botao.setIcon(icone);
-
-            botao.setDisabledIcon(icone);
-            botao.setDisabledSelectedIcon(icone);
-
-            botao.setText("");
-
-        } else {
-
-            botao.setIcon(null);
-            botao.setDisabledIcon(null);
-            botao.setDisabledSelectedIcon(null);
-        }
-    }
-
-    // ------------------------------------------------
-    // DEFINIR O EFEITO DE ÁGUA OU EXPLOSÃO
-    // ------------------------------------------------
-
-    private static void definirEfeito(
-            int linha,
-            int coluna,
-            BufferedImage imagem) {
-
-        efeitos[linha][coluna] = imagem;
-
-        atualizarBotao(linha, coluna);
-
-        // REMOVE A EXPLOSÃO DEPOIS DE 1200 MILISSEGUNDOS
-
-        if (imagem == imgExplosao) {
-
-            Timer temporizador = new Timer(1200, e -> {
-
-                if (efeitos[linha][coluna] == imgExplosao) {
-
-                    efeitos[linha][coluna] = null;
-
-                    atualizarBotao(linha, coluna);
-                }
-            });
-
-            temporizador.setRepeats(false);
-            temporizador.start();
         }
     }
 
@@ -314,124 +146,290 @@ public class batalhaNaval {
 
         menu.setSize(420, 230);
         menu.setLocationRelativeTo(null);
-
         menu.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JPanel painel = new JPanel(new GridBagLayout());
-
         painel.setBackground(COR_FUNDO);
 
         GridBagConstraints c = new GridBagConstraints();
-
         c.insets = new Insets(8, 5, 8, 5);
-        c.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel lblnivel = new JLabel("Nível:");
+        JLabel lblNivel = new JLabel("Nível:");
 
-        String[] nivelJogo = {
-            "Fácil (6x6)",
-            "Difícil (8x8)"
+        String[] niveis = {
+                "Fácil (6x6)",
+                "Difícil (8x8)"
         };
 
-        JComboBox<String> cbonivel =
-                new JComboBox<>(nivelJogo);
+        JComboBox<String> cbNivel = new JComboBox<>(niveis);
 
-        JButton btnSalvar = new JButton("Iniciar Jogo");
+        JButton btnIniciar = new JButton("Iniciar Jogo");
         JButton btnSair = new JButton("Sair");
 
         c.gridx = 0;
         c.gridy = 0;
-
-        painel.add(lblnivel, c);
+        painel.add(lblNivel, c);
 
         c.gridx = 1;
-        c.gridwidth = 2;
-
-        painel.add(cbonivel, c);
+        painel.add(cbNivel, c);
 
         JPanel painelBotoes = new JPanel();
-
-        painelBotoes.setBackground(COR_FUNDO);
-
-        painelBotoes.add(btnSalvar);
+        painelBotoes.add(btnIniciar);
         painelBotoes.add(btnSair);
 
         c.gridx = 0;
         c.gridy = 1;
-        c.gridwidth = 3;
-
+        c.gridwidth = 2;
         painel.add(painelBotoes, c);
 
         menu.add(painel);
 
-        // INICIAR JOGO
-
-        btnSalvar.addActionListener(e -> {
-
-            String nivel = (String) cbonivel.getSelectedItem();
+        btnIniciar.addActionListener(e -> {
 
             menu.dispose();
 
-            if ("Fácil (6x6)".equals(nivel)) {
+            if (cbNivel.getSelectedIndex() == 0) {
 
                 iniciarTabuleiro(
-                        6,
-                        15,
-                        "Batalha Naval - Fácil (6x6)");
+                        6, 30, frotaFacil,
+                        "Batalha Naval - Fácil");
 
             } else {
 
                 iniciarTabuleiro(
-                        8,
-                        25,
-                        "Batalha Naval - Difícil (8x8)");
+                        8, 40, frotaDificil,
+                        "Batalha Naval - Difícil");
             }
         });
 
-        // SAIR DO JOGO
-
-        btnSair.addActionListener(e -> {
-            System.exit(0);
-        });
+        btnSair.addActionListener(e -> System.exit(0));
 
         menu.setVisible(true);
     }
 
     // ------------------------------------------------
-    // LEGENDA DAS EMBARCAÇÕES
+    // CALCULAR QUANTIDADE TOTAL DE PARTES
+    // ------------------------------------------------
+
+    private static int calcularTotalPartes() {
+
+        int total = 0;
+
+        for (int i = 1; i <= 5; i++) {
+            total += frotaAtual[i] * tamanhosNavios[i];
+        }
+
+        return total;
+    }
+
+    // ------------------------------------------------
+    // POSICIONAR NAVIOS ALEATORIAMENTE NA HORIZONTAL
+    // ------------------------------------------------
+
+    private static void posicionarNavios() {
+
+        boolean conseguiuPosicionar = false;
+
+        // Tenta novamente caso não consiga posicionar toda a frota.
+
+        while (!conseguiuPosicionar) {
+
+            // Limpa o tabuleiro antes de uma nova tentativa.
+
+            for (int l = 0; l < tamanhoTabuleiro; l++) {
+
+                for (int c = 0; c < tamanhoTabuleiro; c++) {
+
+                    mapa[l][c] = 0;
+                    imagensCelulas[l][c] = null;
+                    partesNavios[l][c] = 0;
+                    comprimentosNavios[l][c] = 0;
+                }
+            }
+
+            conseguiuPosicionar = true;
+
+            // Percorre os cinco tipos de embarcação.
+
+            for (int tipo = 1; tipo <= 5; tipo++) {
+
+                // Posiciona a quantidade de cada tipo.
+
+                for (int quantidade = 0; quantidade < frotaAtual[tipo]; quantidade++) {
+
+                    int comprimento = tamanhosNavios[tipo];
+
+                    boolean posicionado = false;
+                    int tentativas = 0;
+
+                    // Procura uma posição livre.
+
+                    while (!posicionado && tentativas < 1000) {
+
+                        tentativas++;
+
+                        int linha = random.nextInt(tamanhoTabuleiro);
+                        int coluna = random.nextInt(tamanhoTabuleiro);
+
+                        // Verifica se o navio cabe na horizontal.
+
+                        boolean cabe = coluna + comprimento <= tamanhoTabuleiro;
+
+                        // Verifica se todas as casas estão livres.
+
+                        if (cabe) {
+
+                            for (int parte = 0; parte < comprimento; parte++) {
+
+                                if (mapa[linha][coluna + parte] != 0) {
+
+                                    cabe = false;
+                                    break;
+                                }
+                            }
+                        }
+
+                        // Posiciona o navio horizontalmente.
+
+                        if (cabe) {
+
+                            for (int parte = 0; parte < comprimento; parte++) {
+
+                                int c = coluna + parte;
+
+                                mapa[linha][c] = tipo;
+
+                                imagensCelulas[linha][c] = imagemDoNavio(tipo);
+
+                                partesNavios[linha][c] = parte;
+
+                                comprimentosNavios[linha][c] = comprimento;
+                            }
+
+                            posicionado = true;
+                        }
+                    }
+
+                    // Se não conseguir posicionar, reinicia a frota.
+
+                    if (!posicionado) {
+
+                        conseguiuPosicionar = false;
+                        break;
+                    }
+                }
+
+                if (!conseguiuPosicionar) {
+                    break;
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------
+    // MOSTRAR IMAGEM NO BOTÃO
+    // ------------------------------------------------
+
+    private static void atualizarBotao(int linha, int coluna) {
+
+        JButton botao = botoes[linha][coluna];
+
+        BufferedImage imagem = imagensCelulas[linha][coluna];
+        BufferedImage efeito = efeitos[linha][coluna];
+
+        BufferedImage resultado = new BufferedImage(
+                70, 60, BufferedImage.TYPE_INT_ARGB);
+
+        Graphics2D g = resultado.createGraphics();
+
+        // Mostra a parte correspondente do navio.
+
+        if (revelarNavios[linha][coluna] && imagem != null) {
+
+            int parte = partesNavios[linha][coluna];
+            int comprimento = comprimentosNavios[linha][coluna];
+
+            int inicio = parte * imagem.getWidth() / comprimento;
+            int fim = (parte + 1) * imagem.getWidth() / comprimento;
+
+            g.drawImage(
+                    imagem,
+                    0, 0, 70, 60,
+                    inicio, 0, fim, imagem.getHeight(),
+                    null);
+        }
+
+        // Mostra o efeito de tiro.
+
+        if (efeito != null) {
+            g.drawImage(efeito, 0, 0, 70, 60, null);
+        }
+
+        g.dispose();
+
+        if ((revelarNavios[linha][coluna] && imagem != null)
+                || efeito != null) {
+
+            ImageIcon icone = new ImageIcon(resultado);
+
+            botao.setIcon(icone);
+            botao.setDisabledIcon(icone);
+            botao.setText("");
+        }
+    }
+
+    // ------------------------------------------------
+    // MOSTRAR EFEITO DO TIRO
+    // ------------------------------------------------
+
+    private static void mostrarEfeito(
+            int linha, int coluna, BufferedImage imagem) {
+
+        efeitos[linha][coluna] = imagem;
+
+        atualizarBotao(linha, coluna);
+
+        if (imagem == imgExplosao && imagem != null) {
+
+            Timer tempo = new Timer(1200, e -> {
+
+                efeitos[linha][coluna] = null;
+                atualizarBotao(linha, coluna);
+            });
+
+            tempo.setRepeats(false);
+            tempo.start();
+        }
+    }
+
+    // ------------------------------------------------
+    // LEGENDA
     // ------------------------------------------------
 
     private static JPanel criarLegenda() {
 
-        JPanel painel = new JPanel(
-                new GridLayout(5, 1, 4, 4));
+        JPanel painel = new JPanel(new GridLayout(5, 1, 4, 4));
 
         painel.setBorder(
-                BorderFactory.createTitledBorder(
-                        "Frota de embarcações"));
+                BorderFactory.createTitledBorder("Frota de embarcações"));
 
-        painel.setPreferredSize(
-                new Dimension(255, 330));
+        painel.setPreferredSize(new Dimension(255, 330));
 
-        for (int i = 0; i < tamanhosNavios.length; i++) {
+        for (int i = 1; i <= 5; i++) {
 
-            JLabel label = new JLabel(nomesNavios[i]);
+            JLabel label = new JLabel(
+                    frotaAtual[i] + "x " + nomesNavios[i]
+                            + " (" + tamanhosNavios[i] + " casas)");
 
-            label.setFont(FONTE_LEGENDA);
-
-            BufferedImage imagem = imagemDoNavio(i + 1);
+            BufferedImage imagem = imagemDoNavio(i);
 
             if (imagem != null) {
 
-                label.setIcon(
-                        ajustarImagem(imagem, 105, 42));
+                Image redimensionada = imagem.getScaledInstance(
+                        75, 35, Image.SCALE_SMOOTH);
+
+                label.setIcon(new ImageIcon(redimensionada));
             }
-
-            label.setHorizontalTextPosition(
-                    SwingConstants.RIGHT);
-
-            label.setVerticalTextPosition(
-                    SwingConstants.CENTER);
 
             painel.add(label);
         }
@@ -440,118 +438,72 @@ public class batalhaNaval {
     }
 
     // ------------------------------------------------
-    // MONTAGEM DO TABULEIRO
+    // INICIAR TABULEIRO
     // ------------------------------------------------
 
     public static void iniciarTabuleiro(
             int tamanho,
-            int totalVidas,
+            int tiros,
+            int[] frota,
             String titulo) {
 
         tamanhoTabuleiro = tamanho;
-
-        vidas = totalVidas;
+        vidas = tiros;
         acertos = 0;
         erros = 0;
 
+        frotaAtual = frota.clone();
+
+        totalPartes = calcularTotalPartes();
+
         jogoEncerrado = false;
 
-        janela = new JFrame(titulo);
-
-        janela.setDefaultCloseOperation(
-                JFrame.EXIT_ON_CLOSE);
-
-        janela.setSize(850, 680);
-
-        janela.setLayout(
-                new BorderLayout(8, 8));
-
-        // MATRIZES DO JOGO
+        // Criar matrizes.
 
         mapa = new int[tamanho][tamanho];
         botoes = new JButton[tamanho][tamanho];
 
         efeitos = new BufferedImage[tamanho][tamanho];
+        revelarNavios = new boolean[tamanho][tamanho];
+
         imagensCelulas = new BufferedImage[tamanho][tamanho];
 
         partesNavios = new int[tamanho][tamanho];
         comprimentosNavios = new int[tamanho][tamanho];
 
-        revelarNavios = new boolean[tamanho][tamanho];
+        // Posicionar frota.
 
-        // ------------------------------------------------
+        posicionarNavios();
+
+        // Criar janela.
+
+        janela = new JFrame(titulo);
+        janela.setSize(850, 680);
+        janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        janela.setLayout(new BorderLayout(8, 8));
+
         // PLACAR
-        // ------------------------------------------------
 
         placar = new JLabel(
-                "Chances: " + vidas +
-                " | Acertos: 0/" + TOTAL_PARTES +
-                " | Erros: 0",
+                "Tiros restantes: " + vidas
+                        + " | Acertos: 0/" + totalPartes
+                        + " | Água: 0",
                 SwingConstants.CENTER);
 
-        placar.setFont(FONTE_PLACAR);
+        placar.setFont(new Font("Arial", Font.BOLD, 16));
 
         janela.add(placar, BorderLayout.NORTH);
 
-        // =================================================
-        // POSICIONAMENTO DOS CINCO NAVIOS
-        // =================================================
-
-        int[] linhas = new int[tamanho];
-
-        for (int i = 0; i < tamanho; i++) {
-            linhas[i] = i;
-        }
-
-        Random random = new Random();
-
-        // EMBARALHA AS LINHAS
-
-        for (int i = tamanho - 1; i > 0; i--) {
-
-            int j = random.nextInt(i + 1);
-
-            int aux = linhas[i];
-
-            linhas[i] = linhas[j];
-
-            linhas[j] = aux;
-        }
-
-        // CADA EMBARCAÇÃO OCUPA UMA LINHA EXCLUSIVA
-
-        for (int i = 0; i < tamanhosNavios.length; i++) {
-
-            int comprimento = tamanhosNavios[i];
-
-            int linha = linhas[i];
-
-            int colunaInicial =
-                    random.nextInt(tamanho - comprimento + 1);
-
-            for (int j = 0; j < comprimento; j++) {
-
-                mapa[linha][colunaInicial + j] = i + 1;
-            }
-        }
-
-        // =================================================
-        // CRIAÇÃO DA GRADE
-        // =================================================
-
-        char[] letras = {
-            'A', 'B', 'C', 'D',
-            'E', 'F', 'G', 'H'
-        };
+        // GRADE
 
         JPanel grade = new JPanel(
-                new GridLayout(
-                        tamanho + 1,
-                        tamanho + 1,
-                        2,
-                        2));
+                new GridLayout(tamanho + 1, tamanho + 1, 2, 2));
 
         grade.setBackground(COR_TABULEIRO);
+
+        char[] letras = {
+                'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'
+        };
 
         for (int l = 0; l <= tamanho; l++) {
 
@@ -563,15 +515,12 @@ public class batalhaNaval {
 
                 } else if (l == 0) {
 
-                    grade.add(
-                            criarCabecalho(
-                                    String.valueOf(c)));
+                    grade.add(criarCabecalho(String.valueOf(c)));
 
                 } else if (c == 0) {
 
-                    grade.add(
-                            criarCabecalho(
-                                    String.valueOf(letras[l - 1])));
+                    grade.add(criarCabecalho(
+                            String.valueOf(letras[l - 1])));
 
                 } else {
 
@@ -580,90 +529,72 @@ public class batalhaNaval {
 
                     JButton botao = new JButton();
 
-                    botao.setFont(FONTE_BOTAO);
                     botao.setBackground(COR_BOTAO);
-
                     botao.setOpaque(true);
                     botao.setFocusPainted(false);
+                    botao.setMargin(new Insets(0, 0, 0, 0));
 
-                    botao.setMargin(
-                            new Insets(0, 0, 0, 0));
+                    botoes[linha][coluna] = botao;
 
-                    // --------------------------------------------
                     // EVENTO DE CLIQUE
-                    // --------------------------------------------
 
                     botao.addActionListener(e -> {
 
-                        if (jogoEncerrado ||
-                                !botao.isEnabled()) {
-
+                        if (jogoEncerrado) {
                             return;
                         }
 
-                        // IMPEDE CLICAR NOVAMENTE NA MESMA CASA
-
                         botao.setEnabled(false);
+
+                        // Cada clique consome um tiro.
+
+                        vidas--;
 
                         int tipo = mapa[linha][coluna];
 
-                        // ----------------------------------
-                        // ACERTOU UMA EMBARCAÇÃO
-                        // ----------------------------------
-
                         if (tipo != 0) {
+
+                            // ACERTOU
 
                             acertos++;
 
                             revelarNavios[linha][coluna] = true;
 
-                            definirEfeito(
-                                    linha,
-                                    coluna,
-                                    imgExplosao);
+                            mostrarEfeito(
+                                    linha, coluna, imgExplosao);
 
                             if (imgExplosao == null) {
-
                                 botao.setText("O");
-                                botao.setForeground(COR_ACERTO);
+                                botao.setForeground(Color.RED);
                             }
-
-                        // ----------------------------------
-                        // ERROU: ÁGUA
-                        // ----------------------------------
 
                         } else {
 
-                            erros++;
-                            vidas--;
+                            // TIRO NA ÁGUA
 
-                            definirEfeito(
-                                    linha,
-                                    coluna,
-                                    imgAgua);
+                            erros++;
+
+                            mostrarEfeito(
+                                    linha, coluna, imgAgua);
 
                             if (imgAgua == null) {
-
                                 botao.setText("X");
-                                botao.setForeground(COR_ERRO);
+                                botao.setForeground(Color.BLUE);
                             }
+
                         }
 
-                        // --------------------------------
-                        // ATUALIZAÇÃO DO PLACAR
-                        // --------------------------------
+                        // ATUALIZAR PLACAR
 
                         placar.setText(
-                                "Chances: " + vidas +
-                                " | Acertos: " + acertos +
-                                "/" + TOTAL_PARTES +
-                                " | Erros: " + erros);
+                                "Tiros restantes: " + vidas
+                                        + " | Acertos: " + acertos
+                                        + "/" + totalPartes
+                                        + " | Água: " + erros);
 
-                        // --------------------------------
-                        // VERIFICA O FIM DO JOGO
-                        // --------------------------------
+                        // VERIFICAR VITÓRIA OU DERROTA
 
-                        if (acertos >= TOTAL_PARTES) {
+                        if (acertos == totalPartes) {
 
                             jogoEncerrado = true;
 
@@ -673,7 +604,7 @@ public class batalhaNaval {
                             finalizarPartida(
                                     "Parabéns! Você venceu!");
 
-                        } else if (vidas <= 0) {
+                        } else if (vidas == 0) {
 
                             jogoEncerrado = true;
 
@@ -681,123 +612,49 @@ public class batalhaNaval {
                             revelarGabarito();
 
                             finalizarPartida(
-                                    "Game Over! Suas chances acabaram.");
+                                    "Game Over! Seus tiros acabaram.");
                         }
                     });
-
-                    botoes[linha][coluna] = botao;
 
                     grade.add(botao);
                 }
             }
         }
 
-        // ------------------------------------------------
-        // CONFIGURAÇÃO DAS IMAGENS DOS NAVIOS
-        // ------------------------------------------------
-
-        configurarPartesNavios();
-
-        // ------------------------------------------------
         // ORGANIZAÇÃO DA JANELA
-        // ------------------------------------------------
 
-        JPanel centro = new JPanel(
-                new BorderLayout(8, 8));
+        JPanel centro = new JPanel(new BorderLayout(8, 8));
 
-        centro.add(
-                grade,
-                BorderLayout.CENTER);
-
-        centro.add(
-                criarLegenda(),
-                BorderLayout.EAST);
+        centro.add(grade, BorderLayout.CENTER);
+        centro.add(criarLegenda(), BorderLayout.EAST);
 
         centro.setBorder(
-                BorderFactory.createEmptyBorder(
-                        8, 8, 8, 8));
+                BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        janela.add(
-                centro,
-                BorderLayout.CENTER);
+        janela.add(centro, BorderLayout.CENTER);
 
         janela.setLocationRelativeTo(null);
-
         janela.setVisible(true);
     }
 
-    // ------------------------------------------------------
-    // CONFIGURAR AS PARTES DE CADA EMBARCAÇÃO
-    // ------------------------------------------------------
-
-    public static void configurarPartesNavios() {
-
-        for (int tipo = 1; tipo <= 5; tipo++) {
-
-            BufferedImage imagem = imagemDoNavio(tipo);
-
-            for (int l = 0; l < tamanhoTabuleiro; l++) {
-
-                int inicio = -1;
-
-                for (int c = 0; c <= tamanhoTabuleiro; c++) {
-
-                    boolean parteDoNavio =
-                            c < tamanhoTabuleiro &&
-                            mapa[l][c] == tipo;
-
-                    if (parteDoNavio && inicio == -1) {
-                        inicio = c;
-                    }
-
-                    if (!parteDoNavio && inicio != -1) {
-
-                        int comprimento = c - inicio;
-
-                        // CADA BOTÃO RECEBE UMA PARTE
-                        // DA IMAGEM COMPLETA DO NAVIO
-
-                        for (int parte = 0;
-                                parte < comprimento;
-                                parte++) {
-
-                            int coluna = inicio + parte;
-
-                            imagensCelulas[l][coluna] = imagem;
-
-                            partesNavios[l][coluna] = parte;
-
-                            comprimentosNavios[l][coluna] =
-                                    comprimento;
-                        }
-
-                        inicio = -1;
-                    }
-                }
-            }
-        }
-    }
-
-    // ------------------------------------------------------
+    // ------------------------------------------------
     // CABEÇALHO DO TABULEIRO
-    // ------------------------------------------------------
+    // ------------------------------------------------
 
     private static JLabel criarCabecalho(String texto) {
 
-        JLabel label = new JLabel(
-                texto,
-                SwingConstants.CENTER);
+        JLabel label = new JLabel(texto, SwingConstants.CENTER);
 
         label.setOpaque(true);
         label.setBackground(COR_CABECALHO);
-        label.setFont(FONTE_CABECALHO);
+        label.setFont(new Font("Arial", Font.BOLD, 14));
 
         return label;
     }
 
-    // ------------------------------------------------------
-    // REVELAR OS NAVIOS AO TERMINAR A PARTIDA
-    // ------------------------------------------------------
+    // ------------------------------------------------
+    // REVELAR NAVIOS NO FINAL
+    // ------------------------------------------------
 
     public static void revelarGabarito() {
 
@@ -808,42 +665,15 @@ public class batalhaNaval {
                 if (mapa[l][c] != 0) {
 
                     revelarNavios[l][c] = true;
-
                     atualizarBotao(l, c);
                 }
             }
         }
     }
 
-    // ------------------------------------------------------
-    // FINALIZAR PARTIDA E PERGUNTAR SE DESEJA JOGAR NOVAMENTE
-    // ------------------------------------------------------
-
-    public static void finalizarPartida(String mensagem) {
-
-        int opcao = JOptionPane.showConfirmDialog(
-                janela,
-                mensagem + "\n\nDeseja jogar novamente?",
-                "Fim de jogo",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-        );
-
-        janela.dispose();
-
-        if (opcao == JOptionPane.YES_OPTION) {
-
-            criarMenu();
-
-        } else {
-
-            System.exit(0);
-        }
-    }
-
-    // ------------------------------------------------------
-    // DESATIVAR TODOS OS BOTÕES
-    // ------------------------------------------------------
+    // ------------------------------------------------
+    // DESATIVAR BOTÕES
+    // ------------------------------------------------
 
     public static void desativarTudo() {
 
@@ -851,21 +681,38 @@ public class batalhaNaval {
 
             for (int c = 0; c < tamanhoTabuleiro; c++) {
 
-                if (botoes[l][c] != null) {
-
-                    botoes[l][c].setEnabled(false);
-                }
+                botoes[l][c].setEnabled(false);
             }
         }
     }
 
-    // ------------------------------------------------------
+    // ------------------------------------------------
+    // FINALIZAR PARTIDA
+    // ------------------------------------------------
+
+    public static void finalizarPartida(String mensagem) {
+
+        int opcao = JOptionPane.showConfirmDialog(
+                janela,
+                mensagem + "\n\nDeseja jogar novamente?",
+                "Fim de jogo",
+                JOptionPane.YES_NO_OPTION);
+
+        janela.dispose();
+
+        if (opcao == JOptionPane.YES_OPTION) {
+            criarMenu();
+        } else {
+            System.exit(0);
+        }
+    }
+
+    // ------------------------------------------------
     // MÉTODO PRINCIPAL
-    // ------------------------------------------------------
+    // ------------------------------------------------
 
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> criarMenu());
     }
 }
-
